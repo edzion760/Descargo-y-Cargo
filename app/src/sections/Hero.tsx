@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import NoticiaEnVivo from '@/components/NoticiaEnVivo';
+import BotonGooglePlay from '@/components/BotonGooglePlay';
 import RutaInputs from '@/components/RutaInputs';
 import { useAcciones } from '@/lib/use-acciones';
 
@@ -12,7 +13,7 @@ type Modo = 'carga' | 'transporte';
 // de vía sí son automáticas. Nada de "400+ cargas/mes" mientras no sea real.
 const DATOS = [
   { valor: '$0', etiqueta: 'para publicar tu carga' },
-  { valor: '100%', etiqueta: 'de fletes sobre el piso legal' },
+  { valor: '100%', etiqueta: 'de fletes nacionales sobre el piso legal' },
   { valor: '5 min', etiqueta: 'para publicar tu primera carga' },
   { valor: '24/7', etiqueta: 'alertas de vía en vivo' },
 ];
@@ -109,8 +110,12 @@ export default function Hero({
               </li>
             ))}
           </ul>
-        </div>
 
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <BotonGooglePlay />
+            <span className="text-sm text-zinc-500">App para Android. En iPhone, úsala desde el navegador.</span>
+          </div>
+        </div>
       </div>
 
       {/* gap-px sobre fondo gris = líneas divisorias exactas en 2 o 4 columnas. */}

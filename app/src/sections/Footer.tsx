@@ -1,4 +1,5 @@
 import Logo from '@/components/Logo';
+import BotonGooglePlay from '@/components/BotonGooglePlay';
 
 const COLUMNAS = [
   {
@@ -40,6 +41,7 @@ export default function Footer() {
               empresa de transporte: conectamos a quien despacha con quien transporta, con herramientas de
               cumplimiento legal.
             </p>
+            <BotonGooglePlay className="mt-5" />
           </div>
 
           {COLUMNAS.map((col) => (
