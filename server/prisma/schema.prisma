@@ -163,6 +163,9 @@ model Carga {
   ejemplo           Boolean         @default(false)
   estado            EstadoCarga     @default(DISPONIBLE)
   createdAt         DateTime        @default(now())
+  // Cuándo se le avisó al publicador que su carga lleva 48 h sin interesados
+  // (ver avisoSinInteres.js): se avisa una sola vez por carga.
+  avisoSinInteresEn DateTime?
 
   publicador      Publicador       @relation(fields: [publicadorId], references: [id], onDelete: Cascade)
   pagosDesbloqueo PagoDesbloqueo[]

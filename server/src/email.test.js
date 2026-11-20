@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plantillaBienvenida, plantillaPagoConfirmado, plantillaAvisoPublicador, plantillaInvitacionProspecto, plantillaCartaExpositor } from './email.js';
+import { plantillaBienvenida, plantillaPagoConfirmado, plantillaAvisoPublicador, plantillaInvitacionProspecto, plantillaCartaExpositor, plantillaCargaSinInteres } from './email.js';
 
 test('plantilla de bienvenida menciona el nombre y el rol correcto', () => {
   const html = plantillaBienvenida({ nombre: 'Ana', tipo: 'PUBLICADOR' });
@@ -74,4 +74,22 @@ test('los datos de usuarios se escapan en el HTML del correo', () => {
   );
   assert.doesNotMatch(plantillaInvitacionProspecto({ nombre: malicioso, id: 1 }), /<a href="x">/);
   assert.doesNotMatch(plantillaPagoConfirmado({ monto: 5000, carga: malicioso }), /<a href="x">/);
+});
+
+test('aviso de 48 h: oferta baja muestra el % y el botón para subirla', () => {
+  const html = plantillaCargaSinInteres({
+    nombre: 'Ana', id: 11, titulo: 'PVC', origen: 'Cali', destino: 'San Gil', precio: 2000000, referencia: 3804700,
+  });
+  assert.match(html, /47% por debajo/);
+  assert.match(html, /\?carga=11/);
+  assert.match(html, /Subir mi oferta/);
+});
+
+test('aviso de 48 h sin referencia (acarreo) no habla de SICE-TAC', () => {
+  const html = plantillaCargaSinInteres({
+    nombre: '<b>x</b>', id: 3, titulo: 'Arena', origen: 'San Gil', destino: 'Socorro', precio: 50000, referencia: 0,
+  });
+  assert.doesNotMatch(html, /SICE-TAC de esta ruta/);
+  assert.match(html, /WhatsApp/);
+  assert.doesNotMatch(html, /<b>x<\/b>/);
 });

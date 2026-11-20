@@ -218,6 +218,37 @@ export function plantillaAvisoPublicador({ carga: titulo, transportador: t, pago
   </div>`;
 }
 
+// Carga con 48 h sin interesados (avisoSinInteres.js). El enlace abre la
+// carga en la web; ahí el publicador ve "Subir oferta" (Marketplace.tsx).
+export function plantillaCargaSinInteres(datos) {
+  const nombre = esc(datos.nombre);
+  const titulo = esc(datos.titulo);
+  const ruta = `${esc(datos.origen)} → ${esc(datos.destino)}`;
+  const precio = Number(datos.precio);
+  const referencia = Number(datos.referencia) || 0;
+  const pesos = (v) => `$${v.toLocaleString('es-CO')}`;
+  const debajo = referencia > precio ? Math.round(((referencia - precio) / referencia) * 100) : 0;
+  const url = `https://descargoycargo.com/?carga=${Number(datos.id)}`;
+  const consejo = debajo
+    ? `Tu oferta de <strong>${pesos(precio)}</strong> está <strong>${debajo}% por debajo</strong> de la referencia SICE-TAC de esta ruta (${pesos(referencia)}). Las cargas cerca de la referencia consiguen camión más rápido.`
+    : 'Mándale el enlace de tu carga por WhatsApp a los transportadores que ya conoces, o revisa si el flete y la fecha siguen siendo los correctos.';
+  return `
+  <div style="max-width:520px;margin:0 auto;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif">
+    ${cabecera()}
+    <table role="presentation" width="100%" style="background:#ffffff" cellpadding="0" cellspacing="0"><tr><td style="padding:30px 28px 8px">
+      <p style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#ea580c;margin:0 0 10px">Tu carga</p>
+      <h1 style="font-size:20px;font-weight:800;color:#18181b;margin:0 0 14px;line-height:1.3">${nombre}, tu carga aún no tiene interesados</h1>
+      <p style="font-size:14px;line-height:1.65;color:#3f3f46;margin:0 0 4px">
+        <strong>${titulo}</strong> (${ruta}) lleva 2 días publicada y ningún transportador ha tomado el contacto.
+      </p>
+      <p style="font-size:14px;line-height:1.65;color:#3f3f46;margin:12px 0 4px">${consejo}</p>
+      ${botonCTA(url, debajo ? 'Subir mi oferta →' : 'Ver mi carga →')}
+      <p style="font-size:12px;color:#a1a1aa;margin:14px 0 0">El flete lo sigues negociando directo con el transportador. Te escribimos una sola vez por carga.</p>
+    </td></tr></table>
+    ${pie()}
+  </div>`;
+}
+
 export function plantillaRecuperarPassword({ url }) {
   return `
   <div style="max-width:520px;margin:0 auto;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif">
@@ -393,6 +424,14 @@ export function enviarAvisoPublicador(para, datos) {
     para,
     asunto: `${datos.transportador.nombre} desbloqueó tu carga — Descargo & Cargo`,
     html: plantillaAvisoPublicador(datos),
+  });
+}
+
+export function enviarCargaSinInteres(para, datos) {
+  return enviarCorreo({
+    para,
+    asunto: `Tu carga ${datos.origen} → ${datos.destino} aún no tiene interesados`,
+    html: plantillaCargaSinInteres(datos),
   });
 }
 

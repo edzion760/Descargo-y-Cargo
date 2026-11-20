@@ -20,6 +20,7 @@ import { adminRouter } from './routes/admin.js';
 import { viajesRouter } from './routes/viajes.js';
 import { climaRouter } from './routes/clima.js';
 import { revisarClimaEnRutas } from './alertasClima.js';
+import { avisarCargasSinInteres } from './avisoSinInteres.js';
 
 const app = express();
 
@@ -166,6 +167,11 @@ app.listen(port, () => console.log(`API de Descargo & Cargo escuchando en http:/
 // a diario y MET Norway actualiza cada hora). Solo si hay llaves push.
 // ponytail: setInterval en el mismo proceso; con varias instancias del
 // servidor habría que moverlo a un cron único.
+// Cargas con 48 h sin interesados: aviso por correo al publicador, cada hora.
+const revisarSinInteres = () => avisarCargasSinInteres().catch((err) => console.error('avisarCargasSinInteres:', err.message));
+setTimeout(revisarSinInteres, 2 * 60_000);
+setInterval(revisarSinInteres, 60 * 60_000);
+
 if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   const revisar = () => revisarClimaEnRutas().catch((err) => console.error('revisarClimaEnRutas:', err.message));
   setTimeout(revisar, 60_000);
