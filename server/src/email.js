@@ -243,7 +243,7 @@ export function plantillaCargaSinInteres(datos) {
       </p>
       <p style="font-size:14px;line-height:1.65;color:#3f3f46;margin:12px 0 4px">${consejo}</p>
       ${botonCTA(url, debajo ? 'Subir mi oferta →' : 'Ver mi carga →')}
-      <p style="font-size:12px;color:#a1a1aa;margin:14px 0 0">El flete lo sigues negociando directo con el transportador. Te escribimos una sola vez por carga.</p>
+      <p style="font-size:12px;color:#a1a1aa;margin:14px 0 0">Para editarla, ingresa con tu cuenta. El flete lo sigues negociando directo con el transportador. Te escribimos una sola vez por carga.</p>
     </td></tr></table>
     ${pie()}
   </div>`;

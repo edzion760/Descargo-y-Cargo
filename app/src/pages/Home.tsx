@@ -13,6 +13,7 @@ import CtaFinal from '@/sections/CtaFinal';
 import Footer from '@/sections/Footer';
 import AppInicio from './AppInicio';
 import CargaCompartida from '@/components/CargaCompartida';
+import InstalarIphone from '@/components/InstalarIphone';
 
 // Abierta como app instalada (ícono en Android/iPhone): el manifiesto la abre
 // con ?fuente=app y en modo standalone. Se recuerda en la sesión porque al
@@ -88,6 +89,7 @@ export default function Home() {
         <Footer />
       </div>
       <CargaCompartida />
+      <InstalarIphone />
     </AccionesProvider>
   );
 }

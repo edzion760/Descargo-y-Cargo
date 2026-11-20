@@ -113,7 +113,9 @@ export default function Hero({
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <BotonGooglePlay />
-            <span className="text-sm text-zinc-500">App para Android. En iPhone, úsala desde el navegador.</span>
+            <span className="text-sm text-zinc-500">
+              ¿Tienes iPhone? Instálala desde Safari: Compartir → Agregar a inicio.
+            </span>
           </div>
         </div>
       </div>
