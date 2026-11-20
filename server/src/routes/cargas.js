@@ -165,10 +165,12 @@ export function pisoLegal(tarifaPorTon, toneladas, tipoCarga) {
   return Math.round(tarifaPorTon * toneladas * (FACTOR_TIPO_CARGA[tipoCarga] ?? 1));
 }
 
-// El piso SICE-TAC aplica solo a cargas nacionales. En los acarreos (Urbana,
-// Barbacha) el publicador pone el precio y lo negocia con el transportador:
-// se guarda 0. También vale para acarreos viejos que guardaron un piso.
-export const pisoExigible = (tipoPublicacion, piso) => (tipoPublicacion === 'NACIONAL' ? piso : 0);
+// El publicador pone el precio que quiera y lo negocia por teléfono con el
+// transportador. El SICE-TAC no bloquea: en cargas nacionales se guarda como
+// referencia para la negociación (el flete que quede en el manifiesto sí
+// debe cumplirlo: el RNDC bloquea el despacho por debajo). En acarreos
+// (Urbana, Barbacha) no aplica: 0, también para acarreos viejos con valor.
+export const referenciaSiceTac = (tipoPublicacion, valor) => (tipoPublicacion === 'NACIONAL' ? valor : 0);
 
 // Urbana y Barbacha son acarreos cortos (p. ej. San Gil → Socorro, ~45 km):
 // más allá de 60 km por carretera es un viaje nacional y paga como tal.
@@ -176,7 +178,7 @@ export const KM_MAX_ACARREO = 60;
 export const acarreoValido = (tipoPublicacion, km) => tipoPublicacion === 'NACIONAL' || km <= KM_MAX_ACARREO;
 const ERROR_ACARREO = `Los acarreos urbanos y de barbacha son de máximo ${KM_MAX_ACARREO} km. Para un recorrido más largo, publícala como Nacional.`;
 
-// El piso SICE-TAC no viene del navegador: si llega, zod lo descarta.
+// La referencia SICE-TAC no viene del navegador: si llega, zod la descarta.
 export const cargaSchema = z.object({
   titulo: z.string().min(3),
   tipoCarga: z.enum(Object.keys(FACTOR_TIPO_CARGA)),
@@ -194,22 +196,22 @@ cargasRouter.post('/', requireAuth, requireTipo('PUBLICADOR'), async (req, res) 
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
   const d = parsed.data;
 
-  let ruta;
-  try {
-    ruta = await calcularTarifaRuta(d.origen, d.destino);
-  } catch (err) {
-    console.error('Piso SICE-TAC al publicar:', err.message);
+  // La ruta da la referencia SICE-TAC y la distancia del acarreo. Si el
+  // servicio de rutas falla, una carga nacional se publica igual (sin
+  // referencia); un acarreo no, porque no se puede comprobar su distancia.
+  const ruta = await calcularTarifaRuta(d.origen, d.destino).catch((err) => {
+    console.error('Ruta al publicar:', err.message);
+    return null;
+  });
+  if (!ruta && d.tipoPublicacion !== 'NACIONAL') {
     return res.status(422).json({
       error: `No pudimos calcular la ruta ${d.origen} → ${d.destino}. Revisa los nombres de las ciudades e intenta de nuevo.`,
     });
   }
-  if (!acarreoValido(d.tipoPublicacion, ruta.km)) {
+  if (ruta && !acarreoValido(d.tipoPublicacion, ruta.km)) {
     return res.status(422).json({ error: ERROR_ACARREO });
   }
-  const pisoSiceTac = pisoExigible(d.tipoPublicacion, pisoLegal(ruta.tarifaPorTon, d.toneladas, d.tipoCarga));
-  if (d.precio < pisoSiceTac) {
-    return res.status(422).json({ error: 'El precio no puede estar por debajo del piso SICE-TAC' });
-  }
+  const pisoSiceTac = ruta ? referenciaSiceTac(d.tipoPublicacion, pisoLegal(ruta.tarifaPorTon, d.toneladas, d.tipoCarga)) : 0;
 
   const publicador = await prisma.publicador.findUnique({ where: { usuarioId: req.user.sub } });
   const carga = await prisma.carga.create({
@@ -226,10 +228,8 @@ const cargaEdicionSchema = z.object({
   vehiculoRequerido: z.string().min(2),
 });
 
-// Solo se pueden editar los campos que NO afectan el piso legal (título,
-// fecha, tipo de publicación, vehículo, precio). Origen/destino/toneladas
-// quedan fijos -- si esos cambian hay que republicar para que el piso
-// SICE-TAC se recalcule con datos reales, no ajustarlo a mano aquí.
+// Origen/destino/toneladas quedan fijos (de ellos sale la referencia
+// SICE-TAC): si cambian, se cancela y se publica de nuevo.
 cargasRouter.patch('/:id', requireAuth, requireTipo('PUBLICADOR'), async (req, res) => {
   const id = Number(req.params.id);
   const publicador = await prisma.publicador.findUnique({ where: { usuarioId: req.user.sub } });
@@ -243,16 +243,13 @@ cargasRouter.patch('/:id', requireAuth, requireTipo('PUBLICADOR'), async (req, r
   const tipo = parsed.data.tipoPublicacion;
 
   // Cambiar de tipo recalcula con la ruta guardada: a acarreo exige ruta
-  // corta y deja el precio libre; a nacional vuelve a exigir el piso legal.
-  let pisoSiceTac = pisoExigible(carga.tipoPublicacion, carga.pisoSiceTac);
+  // corta; a nacional vuelve a calcular la referencia SICE-TAC.
+  let pisoSiceTac = referenciaSiceTac(carga.tipoPublicacion, carga.pisoSiceTac);
   if (tipo !== carga.tipoPublicacion) {
     const ruta = await calcularTarifaRuta(carga.origen, carga.destino).catch(() => null);
     if (!ruta) return res.status(422).json({ error: 'No pudimos calcular la ruta de esta carga. Intenta de nuevo.' });
     if (!acarreoValido(tipo, ruta.km)) return res.status(422).json({ error: ERROR_ACARREO });
-    pisoSiceTac = pisoExigible(tipo, pisoLegal(ruta.tarifaPorTon, carga.toneladas, carga.tipoCarga));
-  }
-  if (parsed.data.precio < pisoSiceTac) {
-    return res.status(422).json({ error: 'El precio no puede estar por debajo del piso SICE-TAC' });
+    pisoSiceTac = referenciaSiceTac(tipo, pisoLegal(ruta.tarifaPorTon, carga.toneladas, carga.tipoCarga));
   }
 
   const actualizada = await prisma.carga.update({

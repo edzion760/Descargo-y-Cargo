@@ -104,9 +104,9 @@ export default function DetalleViaje({
         </div>
       </div>
 
-      {viaje.carga && (
+      {viaje.carga && viaje.carga.pisoSiceTac > 0 && (
         <p className="mt-3 text-xs leading-relaxed text-zinc-500">
-          Piso legal SICE-TAC de esta carga: <strong className="text-zinc-700">{formatCOP(viaje.carga.pisoSiceTac)}</strong>. Es lo
+          Referencia SICE-TAC de esta carga: <strong className="text-zinc-700">{formatCOP(viaje.carga.pisoSiceTac)}</strong>. Es lo
           que el Ministerio de Transporte calcula como costo eficiente de operar este viaje; si tus gastos se le acercan, el flete
           está apretado.
         </p>

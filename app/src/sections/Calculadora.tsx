@@ -111,8 +111,8 @@ export default function Calculadora({ consulta }: { consulta: Consulta | null })
 
   const opciones: { id: Opcion; icono: typeof ShieldCheck; nombre: string; detalle: string; valor: number }[] = resultado
     ? [
-        { id: 'piso', icono: ShieldCheck, nombre: 'Mínimo legal', detalle: 'Piso SICE-TAC. Nada por debajo.', valor: resultado.piso },
-        { id: 'justo', icono: Scale, nombre: 'Justo', detalle: 'Piso +8%, referencia de mercado.', valor: resultado.justo },
+        { id: 'piso', icono: ShieldCheck, nombre: 'Referencia SICE-TAC', detalle: 'Costo eficiente del viaje.', valor: resultado.piso },
+        { id: 'justo', icono: Scale, nombre: 'Justo', detalle: 'Referencia +8%.', valor: resultado.justo },
         { id: 'premium', icono: Zap, nombre: 'Premium', detalle: '+20%. Suele tomarse más rápido.', valor: resultado.premium },
       ]
     : [];
@@ -126,8 +126,8 @@ export default function Calculadora({ consulta }: { consulta: Consulta | null })
             Conoce el precio justo antes de negociar
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-zinc-600">
-            Desde el Decreto 1017 de 2025, pactar un flete por debajo del mínimo SICE-TAC bloquea el
-            despacho en el RNDC. Calcula el tuyo con la distancia real de la ruta.
+            Calcula la referencia SICE-TAC de tu ruta con la distancia real y llega a la negociación
+            sabiendo cuánto vale el viaje.
           </p>
         </div>
 
@@ -273,11 +273,12 @@ export default function Calculadora({ consulta }: { consulta: Consulta | null })
 
             {resultado && (
               <>
-                <div className="mt-5 flex items-start gap-3 rounded-2xl bg-red-50 p-4">
-                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                  <p className="text-sm text-red-900">
-                    Una oferta por debajo de <strong>{formatCOP(resultado.piso)}</strong> es ilegal para este
-                    viaje y el RNDC puede bloquear el despacho. La plataforma no permite publicarla.
+                <div className="mt-5 flex items-start gap-3 rounded-2xl bg-amber-50 p-4">
+                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <p className="text-sm text-amber-900">
+                    Puedes publicar el flete que quieras y negociarlo con el transportador. Ten en cuenta que,
+                    desde el Decreto 1017 de 2025, el flete que quede en el manifiesto no puede ser menor a{' '}
+                    <strong>{formatCOP(resultado.piso)}</strong>: el RNDC bloquea el despacho.
                   </p>
                 </div>
                 <Button size="lg" onClick={publicar} className="mt-5 w-full gap-2">

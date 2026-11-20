@@ -8,12 +8,12 @@ import { useAcciones } from '@/lib/use-acciones';
 
 type Modo = 'carga' | 'transporte';
 
-// Solo datos que se pueden sostener: publicar sí es gratis, el piso legal sí
-// se exige en el backend (422 si el precio queda por debajo), y las alertas
+// Solo datos que se pueden sostener: publicar sí es gratis, quien publica no
+// paga comisión (el desbloqueo lo paga el transportador), y las alertas
 // de vía sí son automáticas. Nada de "400+ cargas/mes" mientras no sea real.
 const DATOS = [
   { valor: '$0', etiqueta: 'para publicar tu carga' },
-  { valor: '100%', etiqueta: 'de fletes nacionales sobre el piso legal' },
+  { valor: '0%', etiqueta: 'de comisión para quien publica' },
   { valor: '5 min', etiqueta: 'para publicar tu primera carga' },
   { valor: '24/7', etiqueta: 'alertas de vía en vivo' },
 ];
@@ -49,8 +49,8 @@ export default function Hero({
             Mueve tu carga por Colombia
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-zinc-600">
-            Publica gratis, encuentra transportador y nunca pactes un flete por debajo del
-            piso legal SICE-TAC.
+            Publica gratis, encuentra transportador y negocia el flete directo, sin intermediarios y
+            con la referencia SICE-TAC a la mano.
           </p>
 
           <div role="tablist" aria-label="¿Qué necesitas?" className="mt-8 inline-flex rounded-full bg-zinc-100 p-1">
@@ -88,7 +88,7 @@ export default function Hero({
               {/* sm:flex-1 y no flex-1: en columna (móvil), flex-1 pone la base de
                   ALTURA en 0 y los botones salían aplastados. */}
               <Button type="submit" size="lg" className="w-full gap-2 sm:w-auto sm:flex-1">
-                {modo === 'carga' ? 'Ver precio legal' : 'Buscar cargas'}
+                {modo === 'carga' ? 'Ver precio de referencia' : 'Buscar cargas'}
                 <ArrowRight className="h-4 w-4" />
               </Button>
               <Button
@@ -104,7 +104,7 @@ export default function Hero({
           </form>
 
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600">
-            {['Publicar es gratis', 'Piso SICE-TAC garantizado', 'Distancias reales'].map((t) => (
+            {['Publicar es gratis', 'Flete negociable', 'Referencia SICE-TAC'].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-emerald-600" strokeWidth={2.5} /> {t}
               </li>

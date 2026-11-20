@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import { MapPin, Check, Loader2, Share2 } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Share2 } from 'lucide-react';
 import RutaInputs from '@/components/RutaInputs';
 import {
   Dialog,
@@ -18,17 +18,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { MULTIPLICADORES_TIPO_CARGA, CONFIGURACIONES_VEHICULO, esAcarreo, formatCOP } from '@/data/mock';
+import { MULTIPLICADORES_TIPO_CARGA, CONFIGURACIONES_VEHICULO } from '@/data/mock';
 import { apiFetch, ApiError } from '@/lib/api';
 import { compartirCargaWhatsApp } from '@/lib/compartir';
 
 type CargaParaCompartir = Parameters<typeof compartirCargaWhatsApp>[0];
 import { useAuth } from '@/lib/use-auth';
-
-interface TarifaRuta {
-  km: number;
-  tarifaPorTon: number;
-}
 
 export default function PublicarCargaDialog({
   open,
@@ -42,51 +37,23 @@ export default function PublicarCargaDialog({
   const { autenticado } = useAuth();
   const [origen, setOrigen] = useState('');
   const [destino, setDestino] = useState('');
-  const [ruta, setRuta] = useState<TarifaRuta | null>(null);
-  const [cargandoRuta, setCargandoRuta] = useState(false);
   const [tipoCarga, setTipoCarga] = useState<string>('normal');
   const [toneladas, setToneladas] = useState(20);
+  // El publicador pone el precio que quiera: se negocia por teléfono con el
+  // transportador. La referencia SICE-TAC la calcula el servidor y se muestra
+  // en la tarjeta de la carga, no aquí (no debe frenar la publicación).
   const [tipoPublicacion, setTipoPublicacion] = useState('NACIONAL');
-  // Acarreos (Urbana, Barbacha): sin piso SICE-TAC, precio negociable.
-  const acarreo = esAcarreo(tipoPublicacion);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const [publicada, setPublicada] = useState<CargaParaCompartir | null>(null);
 
-  async function calcularRuta() {
-    if (!origen.trim() || !destino.trim()) return;
-    setCargandoRuta(true);
-    setError(null);
-    setRuta(null);
-    try {
-      const data = await apiFetch<TarifaRuta>(
-        `/api/geo/ruta?origen=${encodeURIComponent(origen)}&destino=${encodeURIComponent(destino)}`
-      );
-      setRuta(data);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No se pudo calcular la ruta');
-    } finally {
-      setCargandoRuta(false);
-    }
-  }
-
-  const piso = useMemo(() => {
-    if (!ruta || acarreo) return null;
-    const factor = MULTIPLICADORES_TIPO_CARGA.find((t) => t.id === tipoCarga)?.factor ?? 1;
-    return Math.round(ruta.tarifaPorTon * toneladas * factor);
-  }, [ruta, tipoCarga, toneladas, acarreo]);
-
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!autenticado || (!acarreo && piso == null)) return;
+    if (!autenticado) return;
     setError(null);
 
     const form = new FormData(e.currentTarget);
     const precio = Number(form.get('precio'));
-    if (piso != null && precio < piso) {
-      setError(`El precio no puede ser menor al piso SICE-TAC: ${formatCOP(piso)}`);
-      return;
-    }
 
     setCargando(true);
     try {
@@ -99,7 +66,6 @@ export default function PublicarCargaDialog({
           destino: destino.trim(),
           toneladas,
           precio,
-          // El piso lo calcula el servidor; aquí solo se muestra como referencia.
           fechaCarga: String(form.get('fechaCarga')),
           tipoPublicacion,
           vehiculoRequerido: String(form.get('vehiculoRequerido')),
@@ -119,7 +85,6 @@ export default function PublicarCargaDialog({
       setPublicada(null);
       setOrigen('');
       setDestino('');
-      setRuta(null);
     }
     onOpenChange(open);
   }
@@ -131,9 +96,7 @@ export default function PublicarCargaDialog({
           <div className="py-6 text-center">
             <p className="text-2xl font-extrabold tracking-tight text-zinc-950">¡Carga publicada!</p>
             <p className="mt-2 text-sm text-zinc-600">
-              {piso != null
-                ? `Ya aparece en el marketplace, sobre el piso SICE-TAC de ${formatCOP(piso)}.`
-                : 'Ya aparece en el marketplace. El precio queda negociable con el transportador.'}
+              Ya aparece en el marketplace. Los transportadores te van a llamar para negociar el flete.
             </p>
             <p className="mt-4 text-sm text-zinc-600">
               ¿Tienes transportadores que ya te han cargado? Mándales el enlace de esta carga.
@@ -155,7 +118,7 @@ export default function PublicarCargaDialog({
             <DialogHeader>
               <DialogTitle className="text-2xl font-extrabold tracking-tight text-zinc-950">Publicar carga</DialogTitle>
               <DialogDescription className="text-zinc-500">
-                Gratis. Las cargas nacionales nunca quedan por debajo del piso legal SICE-TAC.
+                Gratis. Pon el flete que ofreces y negócialo directo con el transportador.
               </DialogDescription>
             </DialogHeader>
 
@@ -171,24 +134,11 @@ export default function PublicarCargaDialog({
                   idPrefijo="carga"
                   origen={origen}
                   destino={destino}
-                  onOrigen={(v) => { setOrigen(v); setRuta(null); }}
-                  onDestino={(v) => { setDestino(v); setRuta(null); }}
+                  onOrigen={setOrigen}
+                  onDestino={setDestino}
                   requerido
                 />
               </div>
-
-              <Button
-                type="button"
-                onClick={calcularRuta}
-                disabled={cargandoRuta || !origen.trim() || !destino.trim()}
-                variant={ruta ? 'secondary' : 'outline'}
-                className={`h-auto min-h-11 w-full gap-2 whitespace-normal rounded-xl py-2.5 font-semibold ${
-                  ruta ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-50' : 'border-zinc-300'
-                }`}
-              >
-                {cargandoRuta ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : ruta ? <Check className="h-4 w-4 shrink-0" /> : <MapPin className="h-4 w-4 shrink-0" />}
-                {cargandoRuta ? 'Calculando ruta…' : ruta ? `${ruta.km} km reales · referencia ${formatCOP(ruta.tarifaPorTon)}/ton` : 'Calcular distancia real'}
-              </Button>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
@@ -253,32 +203,15 @@ export default function PublicarCargaDialog({
 
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <Label htmlFor="carga-precio" className="text-zinc-700">
-                    {acarreo ? 'Precio del acarreo (COP)' : 'Flete ofrecido (COP)'}
-                  </Label>
-                  {acarreo ? (
-                    <span className="text-xs font-medium text-zinc-500">Sin piso SICE-TAC · negociable</span>
-                  ) : (
-                    piso != null && <span className="text-xs font-medium text-zinc-500">Piso SICE-TAC: {formatCOP(piso)}</span>
-                  )}
+                  <Label htmlFor="carga-precio" className="text-zinc-700">Flete que ofreces (COP)</Label>
+                  <span className="text-xs font-medium text-zinc-500">Negociable con el transportador</span>
                 </div>
-                <Input
-                  key={acarreo ? 'acarreo' : (piso ?? 'sin-piso')}
-                  id="carga-precio"
-                  name="precio"
-                  type="number"
-                  min={acarreo ? 1 : (piso ?? 0)}
-                  required
-                  disabled={!acarreo && piso == null}
-                  defaultValue={acarreo ? '' : (piso ?? '')}
-                  placeholder={acarreo ? 'Ej. 50000' : piso == null ? 'Calcula la ruta primero' : undefined}
-                  className="disabled:bg-zinc-50"
-                />
+                <Input id="carga-precio" name="precio" type="number" min={1} required placeholder="Ej. 2500000" />
               </div>
 
               {error && <p className="text-sm text-red-600">{error}</p>}
 
-              <Button type="submit" disabled={cargando || (!acarreo && piso == null)} className="h-12 w-full rounded-xl text-[15px] font-semibold">
+              <Button type="submit" disabled={cargando} className="h-12 w-full rounded-xl text-[15px] font-semibold">
                 {cargando ? 'Publicando…' : 'Publicar carga gratis'}
               </Button>
             </form>

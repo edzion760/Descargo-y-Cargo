@@ -1,14 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tarifaDesbloqueo, nombreCiudad, cargaSchema, pisoLegal, acarreoValido, pisoExigible } from './cargas.js';
+import { tarifaDesbloqueo, nombreCiudad, cargaSchema, pisoLegal, acarreoValido, referenciaSiceTac } from './cargas.js';
 
-test('los acarreos no tienen piso: el precio lo negocian las partes', () => {
-  assert.equal(pisoExigible('NACIONAL', 1450000), 1450000);
-  assert.equal(pisoExigible('URBANA', 106000), 0);
-  assert.equal(pisoExigible('BARBACHA', 106000), 0);
-  // un acarreo de $15.000 pasa; la misma carga como nacional no
-  assert.ok(15000 >= pisoExigible('URBANA', pisoLegal(106000, 1, 'Carga Normal')));
-  assert.ok(15000 < pisoExigible('NACIONAL', pisoLegal(106000, 1, 'Carga Normal')));
+test('referencia SICE-TAC: solo en nacionales; los acarreos no la llevan', () => {
+  assert.equal(referenciaSiceTac('NACIONAL', 1450000), 1450000);
+  assert.equal(referenciaSiceTac('URBANA', 106000), 0);
+  assert.equal(referenciaSiceTac('BARBACHA', 106000), 0);
 });
 
 test('acarreos (Urbana/Barbacha) hasta 60 km; nacional sin límite', () => {
@@ -32,20 +29,18 @@ const cargaBase = {
   vehiculoRequerido: 'Tractomula',
 };
 
-test('el piso SICE-TAC enviado por el navegador se descarta', () => {
+test('la referencia SICE-TAC enviada por el navegador se descarta', () => {
   const d = cargaSchema.parse({ ...cargaBase, pisoSiceTac: 1 });
   assert.equal('pisoSiceTac' in d, false);
 });
 
-test('piso legal: tarifa x toneladas x recargo, redondeado como el formulario', () => {
+test('referencia: tarifa x toneladas x recargo, redondeada como la calculadora', () => {
   assert.equal(pisoLegal(145000, 10, 'Carga Normal'), 1450000);
   assert.equal(pisoLegal(145000, 10, 'Refrigerada'), 1595000);
   assert.equal(pisoLegal(106000, 2.5, 'Carga Peligrosa'), 318000);
-  // un precio de 1.000 queda muy por debajo: el POST responde 422
-  assert.ok(cargaBase.precio < pisoLegal(145000, cargaBase.toneladas, cargaBase.tipoCarga));
 });
 
-test('tipo de carga desconocido no pasa (sin recargo no hay piso)', () => {
+test('tipo de carga desconocido no pasa', () => {
   assert.equal(cargaSchema.safeParse({ ...cargaBase, tipoCarga: 'Inventado' }).success, false);
 });
 

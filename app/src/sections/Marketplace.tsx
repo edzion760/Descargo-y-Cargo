@@ -273,12 +273,19 @@ export function TarjetaCarga({
         <p className="pt-2 text-[15px] text-zinc-950">
           <span className="font-bold">{formatCOP(carga.precio)}</span> <span className="text-zinc-500">flete ofrecido</span>
         </p>
-        {acarreo ? (
+        {/* El flete se negocia por teléfono. En nacionales, la referencia
+            SICE-TAC le sirve al transportador para negociar: el flete que
+            quede en el manifiesto no puede ser menor (el RNDC lo bloquea). */}
+        {acarreo || !carga.pisoSiceTac ? (
           <p className="text-xs font-medium text-zinc-600">Precio negociable entre las partes</p>
-        ) : (
+        ) : sobrePiso >= 0 ? (
           <p className="flex items-center gap-1 text-xs font-medium text-emerald-700">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-            {formatCOP(sobrePiso)} sobre el piso legal de {formatCOP(carga.pisoSiceTac)}
+            {formatCOP(sobrePiso)} sobre la referencia SICE-TAC de {formatCOP(carga.pisoSiceTac)}
+          </p>
+        ) : (
+          <p className="text-xs font-medium text-zinc-600">
+            Negociable · referencia SICE-TAC de la ruta: {formatCOP(carga.pisoSiceTac)}
           </p>
         )}
       </div>

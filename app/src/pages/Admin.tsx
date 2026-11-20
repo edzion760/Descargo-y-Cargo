@@ -152,7 +152,7 @@ function mensajeWhatsApp(lead: Lead) {
   return (
     `Hola${contacto ? ` ${contacto}` : ''}, le escribo de Descargo & Cargo. Nos conocimos en ${evento}` +
     `${lead.nombre ? ` (stand de ${lead.nombre})` : ''}. Le comparto nuestra plataforma para publicar su carga gratis ` +
-    `y encontrar transportador sin pactar fletes por debajo del piso SICE-TAC: https://descargoycargo.com
+    `y encontrar transportador, negociando el flete directo y sin intermediarios: https://descargoycargo.com
 
 ` +
     `Está recién lanzada y sus comentarios nos ayudan mucho. Si prefiere que no le escribamos más, me dice y listo.`

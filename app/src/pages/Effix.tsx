@@ -94,7 +94,7 @@ export default function Effix() {
                 <p className="text-sm font-semibold text-orange-600">{fuente}</p>
                 <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-zinc-950">Hablemos de tu carga</h1>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                  Publicar es gratis y nunca pagas un flete por debajo del piso legal. Déjanos tus datos y
+                  Publicar es gratis y el flete lo negocias directo con el transportador. Déjanos tus datos y
                   te contactamos.
                 </p>
               </div>

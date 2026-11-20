@@ -87,7 +87,7 @@ export default function ParaQuien() {
           titulo="Publica tu carga gratis y elige con quién viaja"
           puntos={[
             'Publicar y ver el listado no cuesta nada, nunca.',
-            'La plataforma no te deja ofrecer un flete por debajo del piso legal SICE-TAC.',
+            'Pones el flete que ofreces y lo negocias directo con el transportador, sin intermediario.',
             'Distancia real calculada para cualquier par de ciudades del país.',
           ]}
           cta="Publicar carga gratis"
@@ -109,8 +109,8 @@ export default function ParaQuien() {
                   </div>
                   <div className="mt-4 space-y-2 text-xs">
                     <div className="flex items-center justify-between rounded-2xl bg-zinc-50 px-3.5 py-3">
-                      <span className="text-zinc-500">Piso SICE-TAC</span>
-                      <span className="flex items-center gap-1 font-bold text-emerald-700"><Check className="h-3.5 w-3.5" /> Cumple</span>
+                      <span className="text-zinc-500">Flete</span>
+                      <span className="flex items-center gap-1 font-bold text-emerald-700"><Check className="h-3.5 w-3.5" /> Negociable</span>
                     </div>
                     <div className="flex items-center justify-between rounded-2xl bg-zinc-50 px-3.5 py-3">
                       <span className="text-zinc-500">Costo de publicar</span>
@@ -119,7 +119,7 @@ export default function ParaQuien() {
                   </div>
                 </div>
                 <div className="absolute -bottom-5 -right-3 flex gap-2 sm:-right-8">
-                  <Chip icono={Scale}>Piso legal</Chip>
+                  <Chip icono={Scale}>Precio justo</Chip>
                   <Chip icono={Route}>Ruta real</Chip>
                 </div>
               </div>
@@ -158,7 +158,7 @@ export default function ParaQuien() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-zinc-950">Carga disponible</p>
-                      <p className="text-xs text-zinc-500">Flete sobre el piso legal</p>
+                      <p className="text-xs text-zinc-500">Con referencia SICE-TAC</p>
                     </div>
                     <ShieldCheck className="h-5 w-5 text-emerald-600" />
                   </div>

@@ -4,7 +4,7 @@ const PASOS = [
   {
     icono: FileText,
     titulo: 'Publica gratis',
-    texto: 'Registra tu carga en minutos: origen, destino, toneladas y vehículo. La calculadora te muestra el piso legal y no te deja ofrecer por debajo.',
+    texto: 'Registra tu carga en minutos: origen, destino, toneladas y vehículo. Pones el flete que ofreces; no pagas nada por publicar.',
   },
   {
     icono: LockOpen,
@@ -14,7 +14,7 @@ const PASOS = [
   {
     icono: Truck,
     titulo: 'Acuerdan y viajan',
-    texto: 'Hablan directo, con el flete pactado siempre sobre el piso SICE-TAC y alertas de accidentes y cierres de vía en tiempo real.',
+    texto: 'Hablan directo y negocian el flete, con la referencia SICE-TAC a la mano y alertas de accidentes y cierres de vía en tiempo real.',
   },
 ];
 
