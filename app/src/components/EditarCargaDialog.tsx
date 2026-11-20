@@ -16,7 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { CONFIGURACIONES_VEHICULO } from '@/data/mock';
+import { CONFIGURACIONES_VEHICULO, esAcarreo } from '@/data/mock';
+import IndicadorReferencia from '@/components/IndicadorReferencia';
 import { apiFetch, ApiError } from '@/lib/api';
 
 export interface CargaEditable {
@@ -42,6 +43,8 @@ export default function EditarCargaDialog({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  // Precio que va escribiendo (null = aún no lo toca: se usa el guardado).
+  const [precio, setPrecio] = useState<number | null>(null);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -64,6 +67,7 @@ export default function EditarCargaDialog({
         },
       });
       onEditada();
+      setPrecio(null);
       onOpenChange(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo guardar el cambio');
@@ -75,7 +79,13 @@ export default function EditarCargaDialog({
   if (!carga) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(abierto) => {
+        if (!abierto) setPrecio(null);
+        onOpenChange(abierto);
+      }}
+    >
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-2xl font-extrabold tracking-tight text-zinc-950">Editar carga</DialogTitle>
@@ -150,7 +160,11 @@ export default function EditarCargaDialog({
               min={1}
               required
               defaultValue={carga.precio}
+              onChange={(e) => setPrecio(Number(e.target.value))}
             />
+            {!esAcarreo(carga.tipoPublicacion) && (
+              <IndicadorReferencia precio={precio ?? carga.precio} referencia={carga.pisoSiceTac} />
+            )}
           </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}

@@ -38,6 +38,7 @@ import IconoMotocarguero from '@/components/IconoMotocarguero';
 import { sinTildes } from '@/lib/utils';
 import { useVerificarPagoWompi } from '@/lib/use-verificar-pago';
 import { compartirCargaWhatsApp } from '@/lib/compartir';
+import { compararConReferencia } from '@/lib/referencia';
 
 export interface Carga {
   id: number;
@@ -293,6 +294,19 @@ export function TarjetaCarga({
       <div className="mt-4">
         {carga.esMia ? (
           <div className="space-y-2">
+          {/* Si su oferta está muy por debajo de la referencia, se lo decimos
+              aquí: si no lo llaman, puede subirla sin volver a publicar. */}
+          {!acarreo && carga.pisoSiceTac > 0 && compararConReferencia(carga.precio, carga.pisoSiceTac).estado === 'debajo' && (
+            <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              <p>
+                Tu oferta está {compararConReferencia(carga.precio, carga.pisoSiceTac).porcentaje}% por debajo de la
+                referencia SICE-TAC ({formatCOP(carga.pisoSiceTac)}). Si los transportadores no te llaman, súbela.
+              </p>
+              <Button size="sm" onClick={() => onEditar(carga)} className="mt-2 h-9 rounded-lg bg-amber-500 font-semibold text-zinc-950 hover:bg-amber-400">
+                Subir oferta
+              </Button>
+            </div>
+          )}
           <Button onClick={() => compartirCargaWhatsApp(carga)} className="h-11 w-full gap-2 rounded-xl bg-emerald-600 font-semibold hover:bg-emerald-500">
             <Share2 className="h-4 w-4" /> Enviar a mis transportadores por WhatsApp
           </Button>

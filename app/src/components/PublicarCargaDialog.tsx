@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Share2 } from 'lucide-react';
+import { Calculator, Loader2, Share2 } from 'lucide-react';
 import RutaInputs from '@/components/RutaInputs';
+import IndicadorReferencia from '@/components/IndicadorReferencia';
 import {
   Dialog,
   DialogContent,
@@ -18,7 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { MULTIPLICADORES_TIPO_CARGA, CONFIGURACIONES_VEHICULO } from '@/data/mock';
+import { MULTIPLICADORES_TIPO_CARGA, CONFIGURACIONES_VEHICULO, esAcarreo } from '@/data/mock';
+import { referenciaSiceTac } from '@/lib/referencia';
 import { apiFetch, ApiError } from '@/lib/api';
 import { compartirCargaWhatsApp } from '@/lib/compartir';
 
@@ -40,9 +42,29 @@ export default function PublicarCargaDialog({
   const [tipoCarga, setTipoCarga] = useState<string>('normal');
   const [toneladas, setToneladas] = useState(20);
   // El publicador pone el precio que quiera: se negocia por teléfono con el
-  // transportador. La referencia SICE-TAC la calcula el servidor y se muestra
-  // en la tarjeta de la carga, no aquí (no debe frenar la publicación).
+  // transportador. La calculadora SICE-TAC es opcional (botón junto al precio)
+  // y solo informa si la oferta está por debajo, nivelada o por encima.
   const [tipoPublicacion, setTipoPublicacion] = useState('NACIONAL');
+  const [precio, setPrecio] = useState('');
+  const [tarifaPorTon, setTarifaPorTon] = useState<number | null>(null);
+  const [calculando, setCalculando] = useState(false);
+  const referencia =
+    tarifaPorTon != null && !esAcarreo(tipoPublicacion) ? referenciaSiceTac(tarifaPorTon, toneladas, tipoCarga) : 0;
+
+  async function calcularReferencia() {
+    setCalculando(true);
+    setError(null);
+    try {
+      const ruta = await apiFetch<{ tarifaPorTon: number }>(
+        `/api/geo/ruta?origen=${encodeURIComponent(origen.trim())}&destino=${encodeURIComponent(destino.trim())}`
+      );
+      setTarifaPorTon(ruta.tarifaPorTon);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No pudimos calcular la ruta. Revisa las ciudades.');
+    } finally {
+      setCalculando(false);
+    }
+  }
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const [publicada, setPublicada] = useState<CargaParaCompartir | null>(null);
@@ -53,7 +75,6 @@ export default function PublicarCargaDialog({
     setError(null);
 
     const form = new FormData(e.currentTarget);
-    const precio = Number(form.get('precio'));
 
     setCargando(true);
     try {
@@ -65,7 +86,7 @@ export default function PublicarCargaDialog({
           origen: origen.trim(),
           destino: destino.trim(),
           toneladas,
-          precio,
+          precio: Number(precio),
           fechaCarga: String(form.get('fechaCarga')),
           tipoPublicacion,
           vehiculoRequerido: String(form.get('vehiculoRequerido')),
@@ -85,6 +106,8 @@ export default function PublicarCargaDialog({
       setPublicada(null);
       setOrigen('');
       setDestino('');
+      setPrecio('');
+      setTarifaPorTon(null);
     }
     onOpenChange(open);
   }
@@ -134,8 +157,8 @@ export default function PublicarCargaDialog({
                   idPrefijo="carga"
                   origen={origen}
                   destino={destino}
-                  onOrigen={setOrigen}
-                  onDestino={setDestino}
+                  onOrigen={(v) => { setOrigen(v); setTarifaPorTon(null); }}
+                  onDestino={(v) => { setDestino(v); setTarifaPorTon(null); }}
                   requerido
                 />
               </div>
@@ -206,7 +229,31 @@ export default function PublicarCargaDialog({
                   <Label htmlFor="carga-precio" className="text-zinc-700">Flete que ofreces (COP)</Label>
                   <span className="text-xs font-medium text-zinc-500">Negociable con el transportador</span>
                 </div>
-                <Input id="carga-precio" name="precio" type="number" min={1} required placeholder="Ej. 2500000" />
+                <Input
+                  id="carga-precio"
+                  type="number"
+                  min={1}
+                  required
+                  placeholder="Ej. 2500000"
+                  value={precio}
+                  onChange={(e) => setPrecio(e.target.value)}
+                />
+                {!esAcarreo(tipoPublicacion) &&
+                  (referencia ? (
+                    <IndicadorReferencia precio={Number(precio)} referencia={referencia} />
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={calcularReferencia}
+                      disabled={calculando || !origen.trim() || !destino.trim()}
+                      className="w-full gap-2 rounded-xl border-zinc-300"
+                    >
+                      {calculando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calculator className="h-4 w-4" />}
+                      {calculando ? 'Calculando…' : 'Calculadora SICE-TAC: ¿mi oferta está bien?'}
+                    </Button>
+                  ))}
               </div>
 
               {error && <p className="text-sm text-red-600">{error}</p>}
