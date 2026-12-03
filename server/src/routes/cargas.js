@@ -80,6 +80,14 @@ const cargaPublica = {
   estado: true,
 };
 
+// Coordenadas de origen y destino de una carga (mapa de la tarjeta y de la
+// portada), o null si alguna ciudad no se ubica. En caché (ubicarCiudad).
+async function coordenadasRuta(c) {
+  const origen = await ubicarCiudad(c.origen);
+  const destino = await ubicarCiudad(c.destino);
+  return origen && destino ? { origen, destino } : null;
+}
+
 // Rutas de las cargas disponibles para el mapa de la portada. Secuencial: el
 // respaldo con Nominatim pide máximo 1 consulta por segundo (y queda en caché).
 cargasRouter.get('/rutas', async (_req, res) => {
@@ -91,9 +99,8 @@ cargasRouter.get('/rutas', async (_req, res) => {
   });
   const rutas = [];
   for (const c of cargas) {
-    const origen = await ubicarCiudad(c.origen);
-    const destino = await ubicarCiudad(c.destino);
-    if (origen && destino) rutas.push({ id: c.id, origen, destino });
+    const ruta = await coordenadasRuta(c);
+    if (ruta) rutas.push({ id: c.id, ...ruta });
   }
   res.json(rutas);
 });
@@ -126,13 +133,16 @@ cargasRouter.get('/', optionalAuth, async (req, res) => {
     miPublicadorId = publicador.id;
   }
 
-  res.json(
-    cargas.map(({ publicadorId, ...c }) => ({
+  const respuesta = [];
+  for (const { publicadorId, ...c } of cargas) {
+    respuesta.push({
       ...c,
+      ruta: await coordenadasRuta(c),
       desbloqueada: desbloqueadas.has(c.id),
       esMia: miPublicadorId != null && publicadorId === miPublicadorId,
-    }))
-  );
+    });
+  }
+  res.json(respuesta);
 });
 
 // "san gil" / "SAN GIL" -> "San Gil"; los conectores quedan en minúscula
@@ -364,7 +374,13 @@ cargasRouter.get('/:id', optionalAuth, async (req, res) => {
   }
 
   const { publicador: { usuarioId: _usuarioId, ...publicador }, ...resto } = carga;
-  res.json({ ...resto, desbloqueada, esMia, contacto: desbloqueada ? publicador : null });
+  res.json({
+    ...resto,
+    ruta: await coordenadasRuta(resto),
+    desbloqueada,
+    esMia,
+    contacto: desbloqueada ? publicador : null,
+  });
 });
 
 cargasRouter.post('/:id/desbloqueo', requireAuth, requireTipo('TRANSPORTADOR'), async (req, res) => {

@@ -39,6 +39,7 @@ import { sinTildes } from '@/lib/utils';
 import { useVerificarPagoWompi } from '@/lib/use-verificar-pago';
 import { compartirCargaWhatsApp } from '@/lib/compartir';
 import { compararConReferencia } from '@/lib/referencia';
+import MapaRuta from '@/components/MapaRuta';
 
 export interface Carga {
   id: number;
@@ -57,6 +58,8 @@ export interface Carga {
   ejemplo: boolean;
   desbloqueada: boolean;
   esMia: boolean;
+  // Coordenadas de origen y destino (null si alguna ciudad no se ubicó).
+  ruta?: { origen: { lat: number; lon: number }; destino: { lat: number; lon: number } } | null;
 }
 
 interface Contacto {
@@ -101,8 +104,8 @@ function fechaCorta(iso: string) {
 }
 
 
-// "Foto" de la tarjeta sin fotos: la ruta dibujada, con un color estable por
-// carga para que el listado se sienta vivo como uno de Airbnb.
+// Respaldo de la portada cuando no se pudieron ubicar las ciudades (lo normal
+// es MapaRuta): la ruta dibujada, con un color estable por carga.
 function PortadaRuta({ carga }: { carga: Carga }) {
   const paleta = PALETAS[carga.id % PALETAS.length];
   return (
@@ -230,7 +233,11 @@ export function TarjetaCarga({
   return (
     <article className="group animate-aparecer">
       <div className="relative">
-        <PortadaRuta carga={carga} />
+        {carga.ruta ? (
+          <MapaRuta id={carga.id} origen={carga.origen} destino={carga.destino} ruta={carga.ruta} />
+        ) : (
+          <PortadaRuta carga={carga} />
+        )}
         {carga.ejemplo ? (
           <span className="absolute left-3 top-3 rounded-full bg-zinc-950 px-3 py-1.5 text-xs font-bold text-white shadow-suave">
             Ejemplo
