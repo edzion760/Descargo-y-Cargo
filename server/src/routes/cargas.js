@@ -80,6 +80,10 @@ const cargaPublica = {
   estado: true,
 };
 
+// El precio y la referencia solo los ven los usuarios con sesión: quien
+// llega por un enlace o un flyer se registra para conocerlos.
+const conPrecio = (c, user) => (user ? c : { ...c, precio: null, pisoSiceTac: null });
+
 // Coordenadas de origen y destino de una carga (mapa de la tarjeta y de la
 // portada), o null si alguna ciudad no se ubica. En caché (ubicarCiudad).
 async function coordenadasRuta(c) {
@@ -136,7 +140,7 @@ cargasRouter.get('/', optionalAuth, async (req, res) => {
   const respuesta = [];
   for (const { publicadorId, ...c } of cargas) {
     respuesta.push({
-      ...c,
+      ...conPrecio(c, req.user),
       ruta: await coordenadasRuta(c),
       desbloqueada: desbloqueadas.has(c.id),
       esMia: miPublicadorId != null && publicadorId === miPublicadorId,
@@ -375,7 +379,7 @@ cargasRouter.get('/:id', optionalAuth, async (req, res) => {
 
   const { publicador: { usuarioId: _usuarioId, ...publicador }, ...resto } = carga;
   res.json({
-    ...resto,
+    ...conPrecio(resto, req.user),
     ruta: await coordenadasRuta(resto),
     desbloqueada,
     esMia,

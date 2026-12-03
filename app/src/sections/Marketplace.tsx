@@ -48,8 +48,9 @@ export interface Carga {
   origen: string;
   destino: string;
   toneladas: number;
-  precio: number;
-  pisoSiceTac: number;
+  // null sin sesión: el backend solo se los muestra a usuarios registrados.
+  precio: number | null;
+  pisoSiceTac: number | null;
   fechaCarga: string;
   tipoPublicacion: 'NACIONAL' | 'URBANA' | 'BARBACHA';
   vehiculoRequerido: string;
@@ -155,11 +156,11 @@ export function TarjetaCarga({
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
   const [confirmarPago, setConfirmarPago] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const tarifa = tarifaDesbloqueo(carga.precio, carga.tipoPublicacion);
+  const tarifa = carga.precio == null ? null : tarifaDesbloqueo(carga.precio, carga.tipoPublicacion);
   // Acarreos: $1.000 por contacto con créditos del paquete (5 por $5.000).
   const acarreo = esAcarreo(carga.tipoPublicacion);
   const conCredito = acarreo && creditosAcarreo > 0;
-  const sobrePiso = carga.precio - carga.pisoSiceTac;
+  const sobrePiso = (carga.precio ?? 0) - (carga.pisoSiceTac ?? 0);
 
   // Ya desbloqueada (p. ej. tras recargar la página): el listado no trae el
   // contacto, así que se pide al detalle en vez de mostrar un mensaje vacío.
@@ -278,13 +279,17 @@ export function TarjetaCarga({
           {carga.toneladas} ton · {carga.tipoCarga} · {fechaCorta(carga.fechaCarga)}
         </p>
         <p className="truncate text-sm text-zinc-500">{carga.vehiculoRequerido}</p>
-        <p className="pt-2 text-[15px] text-zinc-950">
-          <span className="font-bold">{formatCOP(carga.precio)}</span> <span className="text-zinc-500">flete ofrecido</span>
-        </p>
+        {carga.precio == null ? (
+          <p className="pt-2 text-[15px] font-bold text-zinc-950">Regístrate gratis para ver el flete</p>
+        ) : (
+          <p className="pt-2 text-[15px] text-zinc-950">
+            <span className="font-bold">{formatCOP(carga.precio)}</span> <span className="text-zinc-500">flete ofrecido</span>
+          </p>
+        )}
         {/* El flete se negocia por teléfono. En nacionales, la referencia
             SICE-TAC le sirve al transportador para negociar: el flete que
             quede en el manifiesto no puede ser menor (el RNDC lo bloquea). */}
-        {acarreo || !carga.pisoSiceTac ? (
+        {carga.precio == null ? null : acarreo || !carga.pisoSiceTac ? (
           <p className="text-xs font-medium text-zinc-600">Precio negociable entre las partes</p>
         ) : sobrePiso >= 0 ? (
           <p className="flex items-center gap-1 text-xs font-medium text-emerald-700">
@@ -303,7 +308,7 @@ export function TarjetaCarga({
           <div className="space-y-2">
           {/* Si su oferta está muy por debajo de la referencia, se lo decimos
               aquí: si no lo llaman, puede subirla sin volver a publicar. */}
-          {!acarreo && carga.pisoSiceTac > 0 && compararConReferencia(carga.precio, carga.pisoSiceTac).estado === 'debajo' && (
+          {!acarreo && carga.precio != null && !!carga.pisoSiceTac && compararConReferencia(carga.precio, carga.pisoSiceTac).estado === 'debajo' && (
             <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               <p>
                 Tu oferta está {compararConReferencia(carga.precio, carga.pisoSiceTac).porcentaje}% por debajo de la
@@ -362,7 +367,7 @@ export function TarjetaCarga({
         ) : (
           <Button onClick={pedirDesbloqueo} disabled={cargando} className="h-11 w-full gap-2 rounded-xl font-semibold">
             {cargando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
-            {cargando ? 'Procesando…' : `Desbloquear contacto · ${conCredito ? '1 crédito' : formatCOP(tarifa)}`}
+            {cargando ? 'Procesando…' : conCredito ? 'Desbloquear contacto · 1 crédito' : tarifa == null ? 'Ver flete y contacto' : `Desbloquear contacto · ${formatCOP(tarifa ?? 0)}`}
           </Button>
         )}
         {acarreo && !desbloqueada && !carga.esMia && !carga.ejemplo && tipo === 'TRANSPORTADOR' && (
@@ -381,13 +386,13 @@ export function TarjetaCarga({
             <AlertDialogTitle>
               {acarreo && !conCredito
                 ? `Paquete de ${PAQUETE_ACARREO.creditos} desbloqueos por ${formatCOP(PAQUETE_ACARREO.precio)}`
-                : `Antes de pagar ${formatCOP(tarifa)}`}
+                : `Antes de pagar ${formatCOP(tarifa ?? 0)}`}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {acarreo && !conCredito && (
                 <>
                   Pagas {formatCOP(PAQUETE_ACARREO.precio)} una vez y quedan {PAQUETE_ACARREO.creditos} desbloqueos para acarreos
-                  urbanos y de barbacha ({formatCOP(tarifa)} cada uno). Este contacto usa el primero y te quedan{' '}
+                  urbanos y de barbacha ({formatCOP(tarifa ?? 0)} cada uno). Este contacto usa el primero y te quedan{' '}
                   {PAQUETE_ACARREO.creditos - 1} para los siguientes.{' '}
                 </>
               )}

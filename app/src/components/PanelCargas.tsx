@@ -50,7 +50,7 @@ function FilaCarga({
       className="grid w-full grid-cols-[1fr_auto_1fr_auto] items-center gap-2 rounded-full bg-white px-4 py-3.5 text-left shadow-[0_2px_10px_rgb(0_0_0/0.08)] transition hover:shadow-[0_4px_14px_rgb(0_0_0/0.12)] active:scale-[0.99]"
     >
       <span className="truncate text-sm text-zinc-700">{carga.origen}</span>
-      <span className="text-sm font-bold text-zinc-950">{formatCOP(carga.precio)}</span>
+      <span className="text-sm font-bold text-zinc-950">{carga.precio == null ? 'Ver flete' : formatCOP(carga.precio)}</span>
       <span className="truncate text-right text-sm text-zinc-700">{carga.destino}</span>
       <span className="flex items-center gap-1.5 pl-1">
         {carga.desbloqueada ? (

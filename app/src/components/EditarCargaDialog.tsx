@@ -23,8 +23,8 @@ import { apiFetch, ApiError } from '@/lib/api';
 export interface CargaEditable {
   id: number;
   titulo: string;
-  precio: number;
-  pisoSiceTac: number;
+  precio: number | null;
+  pisoSiceTac: number | null;
   fechaCarga: string;
   tipoPublicacion: 'NACIONAL' | 'URBANA' | 'BARBACHA';
   vehiculoRequerido: string;
@@ -159,11 +159,11 @@ export default function EditarCargaDialog({
               type="number"
               min={1}
               required
-              defaultValue={carga.precio}
+              defaultValue={carga.precio ?? undefined}
               onChange={(e) => setPrecio(Number(e.target.value))}
             />
             {!esAcarreo(carga.tipoPublicacion) && (
-              <IndicadorReferencia precio={precio ?? carga.precio} referencia={carga.pisoSiceTac} />
+              <IndicadorReferencia precio={precio ?? carga.precio ?? 0} referencia={carga.pisoSiceTac ?? 0} />
             )}
           </div>
 
