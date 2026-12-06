@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BellRing, CloudRain, Loader2, Mountain, Share, SquarePlus, TriangleAlert } from 'lucide-react';
+import { BellRing, CloudRain, Loader2, Mountain, Package, Share, SquarePlus, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -48,16 +48,20 @@ function Contenido({ motivo, cerrar }: { motivo: MotivoAvisos; cerrar: () => voi
   }
 
   const titulo =
-    motivo === 'registro' ? '¿Te avisamos de lo que pasa en tu ruta?' : motivo === 'viaje' ? 'Avisos para este viaje' : 'Avisos en el celular';
+    motivo === 'registro' ? '¿Te avisamos cuando haya carga para ti?' : motivo === 'viaje' ? 'Avisos para este viaje' : 'Avisos en el celular';
 
   return (
     <>
       <DialogHeader>
         <DialogTitle>{titulo}</DialogTitle>
-        <DialogDescription>Solo te escribimos cuando algo puede cambiar tu viaje.</DialogDescription>
+        <DialogDescription>Solo te escribimos cuando hay carga para ti o algo puede cambiar tu viaje.</DialogDescription>
       </DialogHeader>
 
       <ul className="space-y-2.5 text-sm text-zinc-700">
+        <li className="flex gap-2.5">
+          <Package className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" /> Cargas nuevas que salen de tu ciudad o van hacia
+          ella (para el regreso)
+        </li>
         <li className="flex gap-2.5">
           <Mountain className="mt-0.5 h-4 w-4 shrink-0 text-red-600" /> Riesgo alto de derrumbes en tu ruta (IDEAM)
         </li>

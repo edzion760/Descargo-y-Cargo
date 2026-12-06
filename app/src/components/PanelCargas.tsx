@@ -269,11 +269,11 @@ export default function PanelCargas({
                   <p className="font-bold">¿Eres transportador?</p>
                   <p className="mt-1 text-sm text-zinc-600">
                     {autenticado
-                      ? 'Activa las alertas de clima y accidentes en tus rutas.'
-                      : 'Crea tu cuenta gratis y recibe alertas de clima y accidentes en tu ruta.'}
+                      ? 'Activa los avisos de cargas nuevas y de clima y accidentes en tus rutas.'
+                      : 'Crea tu cuenta gratis y te avisamos al celular cuando haya carga en tu zona o de regreso a casa.'}
                   </p>
                   <Button onClick={autenticado ? activarAvisos : registrarse} size="sm" variant="outline" className="mt-3 rounded-full">
-                    {autenticado ? 'Activar alertas' : 'Crear mi cuenta'}
+                    {autenticado ? 'Activar avisos' : 'Crear mi cuenta'}
                   </Button>
                 </div>
               </div>

@@ -7,6 +7,7 @@ import { enviarAvisoPublicador } from '../email.js';
 import { placaSchema } from './auth.js';
 import { ubicarCiudad } from '../clima.js';
 import { calcularTarifaRuta } from '../geo.js';
+import { avisarCargaNueva } from '../avisoCargaNueva.js';
 
 export const cargasRouter = Router();
 
@@ -232,6 +233,8 @@ cargasRouter.post('/', requireAuth, requireTipo('PUBLICADOR'), async (req, res) 
     data: { ...d, pisoSiceTac, fechaCarga: new Date(d.fechaCarga), publicadorId: publicador.id },
   });
   res.status(201).json(carga);
+  // Después de responder: el publicador no espera a que salgan los avisos.
+  avisarCargaNueva(carga).catch((err) => console.error('Aviso de carga nueva:', err.message));
 });
 
 const cargaEdicionSchema = z.object({
