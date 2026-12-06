@@ -98,6 +98,24 @@ export default function AccionesProvider({ children }: { children: ReactNode }) 
 
   const [avisos, setAvisos] = useState<{ abierto: boolean; motivo: MotivoAvisos }>({ abierto: false, motivo: 'manual' });
 
+  // Enlace directo para activar los avisos (?avisos), para mandarlo por
+  // WhatsApp: con sesión abre la ventana; sin sesión, primero el ingreso.
+  const [avisosPendiente, setAvisosPendiente] = useState(() => new URLSearchParams(window.location.search).has('avisos'));
+  const ingresoAvisosPedido = useRef(false);
+  /* eslint-disable react-hooks/set-state-in-effect -- reacciona a la sesión restaurada; el ref evita el bucle */
+  useEffect(() => {
+    if (!avisosPendiente || cargando) return;
+    if (tipo) {
+      window.history.replaceState({}, '', window.location.pathname);
+      setAvisosPendiente(false);
+      setAvisos({ abierto: true, motivo: 'manual' });
+    } else if (!ingresoAvisosPedido.current) {
+      ingresoAvisosPedido.current = true;
+      abrirAuth('login', 'TRANSPORTADOR');
+    }
+  }, [avisosPendiente, tipo, cargando]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
   function ofrecerAvisos(motivo: 'registro' | 'viaje') {
     if (!['disponibles', 'ios-instalar'].includes(estadoAvisos())) return;
     const clave = `avisos:ofrecido-${motivo}`;
