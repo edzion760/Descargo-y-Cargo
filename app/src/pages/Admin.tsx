@@ -4,6 +4,7 @@ import { Download, Loader2, MessageCircle, Mail, MapPin, ScanLine, Send } from '
 import { toast } from 'sonner';
 import AccionesProvider from '@/components/AccionesProvider';
 import EscanearExpositorDialog from '@/components/EscanearExpositorDialog';
+import Registros from '@/components/RegistrosAdmin';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { API_URL, ApiError, apiFetch } from '@/lib/api';
@@ -65,6 +66,7 @@ function Panel() {
   const [error, setError] = useState<string | null>(null);
   const [escaneando, setEscaneando] = useState(false);
   const [version, setVersion] = useState(0);
+  const [pestana, setPestana] = useState<'contactos' | 'registros'>('contactos');
 
   useEffect(() => {
     apiFetch<Lead[]>('/api/admin/leads')
@@ -88,6 +90,26 @@ function Panel() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-8">
+        <div role="tablist" className="mb-6 inline-flex rounded-full bg-zinc-200/70 p-1">
+          {(['contactos', 'registros'] as const).map((p) => (
+            <button
+              key={p}
+              type="button"
+              role="tab"
+              aria-selected={pestana === p}
+              onClick={() => setPestana(p)}
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition ${
+                pestana === p ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-600 hover:text-zinc-950'
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+        {pestana === 'registros' ? (
+          <Registros />
+        ) : (
+          <>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">Contactos de ferias y formularios</h1>
@@ -130,6 +152,8 @@ function Panel() {
             <LeadCard key={l.id} lead={l} />
           ))}
         </ul>
+          </>
+        )}
       </main>
     </div>
   );

@@ -27,14 +27,11 @@ export function estadoAvisos(): EstadoAvisos {
   return 'disponibles';
 }
 
-export async function activarAlertasDeVia(): Promise<void> {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    throw new Error('Este navegador no soporta notificaciones push');
-  }
-
-  const permiso = await Notification.requestPermission();
-  if (permiso !== 'granted') throw new Error('Permiso de notificaciones denegado');
-
+// Con el permiso ya dado, registra la suscripción de este navegador en el
+// servidor a nombre de la cuenta con sesión. No pregunta nada: la campana la
+// llama al abrir la página para que una suscripción vencida o de otra
+// cuenta no deje al transportador sin avisos.
+export async function sincronizarSuscripcion(): Promise<void> {
   const registro = await navigator.serviceWorker.register('/sw.js');
   const { publicKey } = await apiFetch<{ publicKey: string | null }>('/api/push/clave-publica');
   if (!publicKey) throw new Error('El servidor no tiene configuradas las llaves push todavía');
@@ -49,6 +46,17 @@ export async function activarAlertasDeVia(): Promise<void> {
     method: 'POST',
     body: { endpoint: json.endpoint, keys: json.keys },
   });
+}
+
+export async function activarAlertasDeVia(): Promise<void> {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    throw new Error('Este navegador no soporta notificaciones push');
+  }
+
+  const permiso = await Notification.requestPermission();
+  if (permiso !== 'granted') throw new Error('Permiso de notificaciones denegado');
+
+  await sincronizarSuscripcion();
 
   // La ubicación es opcional: sin ella igual llegan los avisos de clima en la
   // ruta de sus viajes; solo se pierden los de accidentes cercanos.

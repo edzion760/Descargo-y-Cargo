@@ -20,6 +20,7 @@ import {
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import Logo from '@/components/Logo';
+import CampanaAvisos from '@/components/CampanaAvisos';
 import { useAuth } from '@/lib/use-auth';
 import { useAcciones } from '@/lib/use-acciones';
 
@@ -78,6 +79,8 @@ export default function Navbar() {
           <Button onClick={publicar} className="hidden h-11 rounded-full px-5 font-semibold sm:inline-flex">
             Publicar carga
           </Button>
+
+          <CampanaAvisos />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

@@ -127,3 +127,55 @@ export function aCsv(filas) {
 adminRouter.get('/leads.csv', async (_req, res) => {
   enviarCsv(res, `contactos-${new Date().toISOString().slice(0, 10)}.csv`, aCsv(await leads()));
 });
+
+// Día calendario en Colombia (UTC−5, sin horario de verano) de una fecha.
+const diaBogota = (fecha) => new Date(fecha.getTime() - 5 * 3600_000).toISOString().slice(0, 10);
+
+// Registros nuevos por día de los últimos `dias` días, incluido hoy, con 0
+// en los días sin registros (el gráfico necesita todos los días).
+export function registrosPorDia(usuarios, ahora = new Date(), dias = 30) {
+  const filas = new Map();
+  for (let i = dias - 1; i >= 0; i--) {
+    filas.set(diaBogota(new Date(ahora.getTime() - i * 86400_000)), { transportadores: 0, publicadores: 0 });
+  }
+  for (const u of usuarios) {
+    const fila = filas.get(diaBogota(u.createdAt));
+    if (fila) fila[u.tipo === 'TRANSPORTADOR' ? 'transportadores' : 'publicadores']++;
+  }
+  return [...filas].map(([fecha, n]) => ({ fecha, ...n }));
+}
+
+// Pestaña "Registros" del panel: cuántos usuarios hay y cómo crecen. Sin
+// cuentas eliminadas ni demo. El teléfono solo va en los registros
+// recientes, para darles la bienvenida por WhatsApp.
+adminRouter.get('/registros', async (_req, res) => {
+  const ahora = new Date();
+  const reales = { eliminadoEn: null, NOT: { email: { contains: '-demo@' } } };
+  const usuarios = await prisma.usuario.findMany({
+    where: reales,
+    select: {
+      tipo: true,
+      createdAt: true,
+      suscripciones: { select: { id: true }, take: 1 },
+      transportador: { select: { nombre: true, ciudad: true, telefono: true } },
+      publicador: { select: { nombre: true, ciudad: true, telefono: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+  const cargas = await prisma.carga.groupBy({ by: ['estado'], where: { ejemplo: false }, _count: true });
+
+  const transportadores = usuarios.filter((u) => u.tipo === 'TRANSPORTADOR');
+  res.json({
+    transportadores: transportadores.length,
+    publicadores: usuarios.filter((u) => u.tipo === 'PUBLICADOR').length,
+    conAvisos: transportadores.filter((u) => u.suscripciones.length > 0).length,
+    porDia: registrosPorDia(usuarios, ahora),
+    cargasPorEstado: Object.fromEntries(cargas.map((c) => [c.estado, c._count])),
+    recientes: usuarios.slice(0, 10).map((u) => ({
+      tipo: u.tipo,
+      fecha: u.createdAt,
+      avisos: u.suscripciones.length > 0,
+      ...(u.transportador ?? u.publicador ?? { nombre: '—', ciudad: '', telefono: '' }),
+    })),
+  });
+});
