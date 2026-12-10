@@ -146,11 +146,13 @@ export function registrosPorDia(usuarios, ahora = new Date(), dias = 30) {
 }
 
 // Pestaña "Registros" del panel: cuántos usuarios hay y cómo crecen. Sin
-// cuentas eliminadas ni demo. El teléfono solo va en los registros
-// recientes, para darles la bienvenida por WhatsApp.
+// cuentas eliminadas, demo ni las de REGISTROS_EXCLUIR_IDS (pruebas y
+// conocidos; la lista vive en el .env, no en el repo). El teléfono solo va
+// en los registros recientes, para darles la bienvenida por WhatsApp.
 adminRouter.get('/registros', async (_req, res) => {
   const ahora = new Date();
-  const reales = { eliminadoEn: null, NOT: { email: { contains: '-demo@' } } };
+  const excluidos = (process.env.REGISTROS_EXCLUIR_IDS ?? '').split(',').map(Number).filter(Boolean);
+  const reales = { eliminadoEn: null, id: { notIn: excluidos }, NOT: { email: { contains: '-demo@' } } };
   const usuarios = await prisma.usuario.findMany({
     where: reales,
     select: {
