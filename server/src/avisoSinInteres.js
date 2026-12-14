@@ -13,8 +13,6 @@ export async function avisarCargasSinInteres(ahora = new Date()) {
       ejemplo: false,
       avisoSinInteresEn: null,
       createdAt: { lte: new Date(ahora.getTime() - HORAS_SIN_INTERES * 3600_000) },
-      // Si la fecha de cargue ya pasó, subir la oferta no sirve de nada.
-      fechaCarga: { gte: new Date(ahora.getTime() - 24 * 3600_000) },
       pagosDesbloqueo: { none: { estado: 'VERIFICADO' } },
     },
     include: { publicador: { include: { usuario: true } } },

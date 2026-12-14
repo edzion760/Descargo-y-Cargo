@@ -7,16 +7,15 @@ const ahora = new Date('2026-12-14T12:00:00Z');
 const hace = (d) => new Date(ahora - d * dia);
 
 test('a los 3 días de publicada toca recordar', () => {
-  assert.equal(tocaRecordatorio({ createdAt: hace(3), recordatorioEn: null, fechaCarga: hace(-5) }, ahora), true);
-  assert.equal(tocaRecordatorio({ createdAt: hace(2), recordatorioEn: null, fechaCarga: hace(-5) }, ahora), false);
+  assert.equal(tocaRecordatorio({ createdAt: hace(3), recordatorioEn: null }, ahora), true);
+  assert.equal(tocaRecordatorio({ createdAt: hace(2), recordatorioEn: null }, ahora), false);
 });
 
 test('cuenta desde el último recordatorio', () => {
-  assert.equal(tocaRecordatorio({ createdAt: hace(10), recordatorioEn: hace(1), fechaCarga: hace(-5) }, ahora), false);
-  assert.equal(tocaRecordatorio({ createdAt: hace(10), recordatorioEn: hace(3), fechaCarga: hace(-5) }, ahora), true);
+  assert.equal(tocaRecordatorio({ createdAt: hace(10), recordatorioEn: hace(1) }, ahora), false);
+  assert.equal(tocaRecordatorio({ createdAt: hace(10), recordatorioEn: hace(3) }, ahora), true);
 });
 
-test('al pasar la fecha de cargue recuerda una vez', () => {
-  assert.equal(tocaRecordatorio({ createdAt: hace(2), recordatorioEn: null, fechaCarga: hace(0.5) }, ahora), true);
-  assert.equal(tocaRecordatorio({ createdAt: hace(2), recordatorioEn: hace(0.2), fechaCarga: hace(0.5) }, ahora), false);
+test('la fecha de cargue no cuenta', () => {
+  assert.equal(tocaRecordatorio({ createdAt: hace(1), recordatorioEn: null, fechaCarga: hace(5) }, ahora), false);
 });

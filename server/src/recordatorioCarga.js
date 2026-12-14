@@ -2,17 +2,14 @@ import { prisma } from './db.js';
 import { enviarRecordatorioCarga } from './email.js';
 import { enviarPush } from './push.js';
 
-// Una carga sigue disponible mientras el publicador no la quite, aunque ya
-// haya pasado la fecha de cargue. Para que el listado no se llene de viajes
-// que ya salieron, se le pregunta "¿sigue disponible?" cada pocos días.
+// Una carga sigue disponible hasta que el publicador la desactive: la fecha
+// de cargue no la vence. Para que el listado no se llene de viajes que ya
+// salieron, se le pregunta "¿sigue disponible?" cada 3 días.
 export const DIAS_RECORDATORIO = 3;
 
-// Toca recordar si pasaron 3 días desde la publicación (o el último
-// recordatorio), o si ya pasó la fecha de cargue y no se le ha preguntado desde entonces.
-export function tocaRecordatorio({ createdAt, recordatorioEn, fechaCarga }, ahora = new Date()) {
-  const desde = recordatorioEn ?? createdAt;
-  if (ahora - desde >= DIAS_RECORDATORIO * 24 * 3600_000) return true;
-  return fechaCarga < ahora && desde < fechaCarga;
+// Toca recordar si pasaron 3 días desde la publicación o el último recordatorio.
+export function tocaRecordatorio({ createdAt, recordatorioEn }, ahora = new Date()) {
+  return ahora - (recordatorioEn ?? createdAt) >= DIAS_RECORDATORIO * 24 * 3600_000;
 }
 
 export async function recordarCargasDisponibles(ahora = new Date()) {

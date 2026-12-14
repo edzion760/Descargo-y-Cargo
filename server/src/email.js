@@ -249,7 +249,7 @@ export function plantillaCargaSinInteres(datos) {
   </div>`;
 }
 
-// "¿Tu carga sigue disponible?": cada pocos días mientras siga DISPONIBLE
+// "¿Tu carga sigue disponible?": cada 3 días mientras siga DISPONIBLE
 // (ver recordatorioCarga.js). Si ya salió, que la desactive para que los
 // transportadores no paguen por un viaje que ya no existe.
 export function plantillaRecordatorioCarga(datos) {
