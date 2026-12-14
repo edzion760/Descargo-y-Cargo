@@ -11,11 +11,11 @@ const html = `<title>Viejo</title>
     <meta property="og:description" content="vieja" />`;
 
 test('htmlConMeta pone título, descripción y canónica de la página', () => {
-  const r = htmlConMeta(html, '/cargas/cali-san-gil');
-  assert.match(r, /<title>Carga Cali – San Gil · Descargo &amp; Cargo<\/title>/);
-  assert.match(r, /<link rel="canonical" href="https:\/\/descargoycargo.com\/cargas\/cali-san-gil" \/>/);
-  assert.match(r, /content="Cargas de Cali a San Gil/);
-  assert.match(r, /og:title" content="Carga Cali/);
+  const r = htmlConMeta(html, '/calculadora-sicetac');
+  assert.match(r, /<title>Calculadora SICE-TAC gratis · Descargo &amp; Cargo<\/title>/);
+  assert.match(r, /<link rel="canonical" href="https:\/\/descargoycargo.com\/calculadora-sicetac" \/>/);
+  assert.match(r, /content="Calcula gratis la referencia/);
+  assert.match(r, /og:title" content="Calculadora SICE-TAC/);
   assert.doesNotMatch(r, /vieja/);
 });
 
@@ -23,9 +23,8 @@ test('htmlConMeta no toca otras rutas', () => {
   assert.equal(htmlConMeta(html, '/'), html);
 });
 
-test('sitemap incluye la portada y las páginas', () => {
+test('sitemap incluye la portada y la calculadora', () => {
   const x = sitemapXml();
   assert.match(x, /<loc>https:\/\/descargoycargo.com\/<\/loc>/);
   assert.match(x, /<loc>https:\/\/descargoycargo.com\/calculadora-sicetac<\/loc>/);
-  assert.match(x, /<loc>https:\/\/descargoycargo.com\/cargas\/cali-san-gil<\/loc>/);
 });

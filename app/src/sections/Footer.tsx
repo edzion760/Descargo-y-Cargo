@@ -1,6 +1,5 @@
 import Logo from '@/components/Logo';
 import BotonGooglePlay from '@/components/BotonGooglePlay';
-import { RUTAS } from '@/lib/paginas-seo';
 
 const COLUMNAS = [
   {
@@ -11,7 +10,6 @@ const COLUMNAS = [
       { href: '/#como-funciona', label: 'Cómo funciona' },
       { href: '/#alertas', label: 'Alertas de vía' },
       { href: '/#membresias', label: 'Membresías' },
-      ...RUTAS.map((r) => ({ href: r.url, label: `Carga ${r.origen} – ${r.destino}` })),
     ],
   },
   {
