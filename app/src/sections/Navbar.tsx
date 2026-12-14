@@ -25,11 +25,11 @@ import { useAuth } from '@/lib/use-auth';
 import { useAcciones } from '@/lib/use-acciones';
 
 const LINKS = [
-  { href: '#cargas', label: 'Cargas' },
-  { href: '#calculadora', label: 'Calcular flete' },
-  { href: '#como-funciona', label: 'Cómo funciona' },
-  { href: '#alertas', label: 'Alertas de vía' },
-  { href: '#membresias', label: 'Membresías' },
+  { href: '/#cargas', label: 'Cargas' },
+  { href: '/#calculadora', label: 'Calcular flete' },
+  { href: '/#como-funciona', label: 'Cómo funciona' },
+  { href: '/#alertas', label: 'Alertas de vía' },
+  { href: '/#membresias', label: 'Membresías' },
 ];
 
 export default function Navbar() {

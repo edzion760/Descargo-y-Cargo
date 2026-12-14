@@ -1,15 +1,17 @@
 import Logo from '@/components/Logo';
 import BotonGooglePlay from '@/components/BotonGooglePlay';
+import { RUTAS } from '@/lib/paginas-seo';
 
 const COLUMNAS = [
   {
     titulo: 'Plataforma',
     links: [
-      { href: '#cargas', label: 'Cargas disponibles' },
-      { href: '#calculadora', label: 'Calculadora SICE-TAC' },
-      { href: '#como-funciona', label: 'Cómo funciona' },
-      { href: '#alertas', label: 'Alertas de vía' },
-      { href: '#membresias', label: 'Membresías' },
+      { href: '/#cargas', label: 'Cargas disponibles' },
+      { href: '/calculadora-sicetac', label: 'Calculadora SICE-TAC' },
+      { href: '/#como-funciona', label: 'Cómo funciona' },
+      { href: '/#alertas', label: 'Alertas de vía' },
+      { href: '/#membresias', label: 'Membresías' },
+      ...RUTAS.map((r) => ({ href: r.url, label: `Carga ${r.origen} – ${r.destino}` })),
     ],
   },
   {

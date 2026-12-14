@@ -38,10 +38,16 @@ export interface Consulta {
 
 type Opcion = 'piso' | 'justo' | 'premium';
 
-export default function Calculadora({ consulta }: { consulta: Consulta | null }) {
-  const [origen, setOrigen] = useState('Bogotá');
-  const [destino, setDestino] = useState('Medellín');
-  const [toneladas, setToneladas] = useState(20);
+export default function Calculadora({
+  consulta,
+  toneladasIniciales = 20,
+}: {
+  consulta: Consulta | null;
+  toneladasIniciales?: number;
+}) {
+  const [origen, setOrigen] = useState(consulta?.origen ?? 'Bogotá');
+  const [destino, setDestino] = useState(consulta?.destino ?? 'Medellín');
+  const [toneladas, setToneladas] = useState(toneladasIniciales);
   const [tipoCarga, setTipoCarga] = useState<string>('normal');
   const [ruta, setRuta] = useState<TarifaRuta | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -82,9 +88,10 @@ export default function Calculadora({ consulta }: { consulta: Consulta | null })
     }
   }
 
-  // Calcula la ruta por defecto una vez al cargar la página.
+  // Calcula la ruta por defecto al cargar la página; si llega una consulta,
+  // la calcula el efecto de abajo.
   useEffect(() => {
-    calcularRuta();
+    if (!consulta) calcularRuta();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

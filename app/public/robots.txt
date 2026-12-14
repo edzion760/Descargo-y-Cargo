@@ -1,0 +1,2 @@
+# Las reglas de rastreo las agrega Cloudflare (robots.txt administrado).
+Sitemap: https://descargoycargo.com/sitemap.xml

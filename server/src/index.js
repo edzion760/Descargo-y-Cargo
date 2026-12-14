@@ -21,6 +21,7 @@ import { viajesRouter } from './routes/viajes.js';
 import { climaRouter } from './routes/clima.js';
 import { revisarClimaEnRutas } from './alertasClima.js';
 import { avisarCargasSinInteres } from './avisoSinInteres.js';
+import { PAGINAS_SEO, htmlConMeta, sitemapXml } from './seo.js';
 
 const app = express();
 
@@ -144,8 +145,17 @@ if (fs.existsSync(distDir)) {
   // ruta debe devolver 404 real en vez de servir index.html con 200
   // (soft-404: confunde a Google y a herramientas de enlaces rotos).
   const RUTAS_SPA = new Set(['/', '/restablecer', '/effix', '/constancia', '/admin', '/viajes']);
+  app.get('/sitemap.xml', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.type('application/xml').send(sitemapXml());
+  });
   app.use((req, res, next) => {
     if (req.path.startsWith('/api')) return next();
+    // Páginas para Google (seo.js): el mismo index.html con su título y descripción.
+    if (PAGINAS_SEO[req.path]) {
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.type('html').send(htmlConMeta(fs.readFileSync(path.join(distDir, 'index.html'), 'utf8'), req.path));
+    }
     if (!RUTAS_SPA.has(req.path)) return next();
     res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(distDir, 'index.html'));

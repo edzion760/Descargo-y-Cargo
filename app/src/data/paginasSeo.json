@@ -1,0 +1,12 @@
+{
+  "/calculadora-sicetac": {
+    "titulo": "Calculadora SICE-TAC gratis · Descargo & Cargo",
+    "descripcion": "Calcula gratis la referencia SICE-TAC de cualquier ruta de carga en Colombia con la distancia real. Úsala como guía para negociar el flete con el transportador."
+  },
+  "/cargas/cali-san-gil": {
+    "titulo": "Carga Cali – San Gil · Descargo & Cargo",
+    "descripcion": "Cargas de Cali a San Gil para camión sencillo y turbo. Flete negociable directo con el generador, con la referencia SICE-TAC de la ruta a la vista.",
+    "origen": "Cali",
+    "destino": "San Gil"
+  }
+}
