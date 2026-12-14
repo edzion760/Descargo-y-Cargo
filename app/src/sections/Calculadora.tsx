@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ShieldCheck, Scale, Zap, TriangleAlert, Landmark, Loader2, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Scale, Zap, Landmark, Loader2, ArrowRight } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -280,12 +280,11 @@ export default function Calculadora({
 
             {resultado && (
               <>
-                <div className="mt-5 flex items-start gap-3 rounded-2xl bg-amber-50 p-4">
-                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                  <p className="text-sm text-amber-900">
-                    Puedes publicar el flete que quieras y negociarlo con el transportador. Ten en cuenta que,
-                    desde el Decreto 1017 de 2025, el flete que quede en el manifiesto no puede ser menor a{' '}
-                    <strong>{formatCOP(resultado.piso)}</strong>: el RNDC bloquea el despacho.
+                <div className="mt-5 flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-zinc-200">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <p className="text-sm text-zinc-700">
+                    Esta es la referencia SICE-TAC de la ruta: <strong>{formatCOP(resultado.piso)}</strong>. El flete lo
+                    negocian ustedes.
                   </p>
                 </div>
                 <Button size="lg" onClick={publicar} className="mt-5 w-full gap-2">
