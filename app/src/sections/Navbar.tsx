@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, UserRound, LogOut, Trash2, PackagePlus, LogIn, UserPlus, Contact, LayoutDashboard, Wallet } from 'lucide-react';
+import { Menu, UserRound, LogOut, Trash2, PackagePlus, LogIn, UserPlus, Contact, LayoutDashboard, Wallet, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -36,7 +36,7 @@ export default function Navbar() {
   const [eliminarAbierto, setEliminarAbierto] = useState(false);
   const [conSombra, setConSombra] = useState(false);
   const { tipo, esAdmin, logout, eliminarCuenta } = useAuth();
-  const { publicar, ingresar, registrarse, misContactos } = useAcciones();
+  const { publicar, ingresar, registrarse, misContactos, misCargas } = useAcciones();
 
   // Borde/sombra solo al hacer scroll, como Airbnb: arriba del todo el navbar
   // se funde con el hero.
@@ -124,6 +124,11 @@ export default function Navbar() {
                   <a href="/admin">
                     <LayoutDashboard /> Panel de administrador
                   </a>
+                </DropdownMenuItem>
+              )}
+              {tipo === 'PUBLICADOR' && (
+                <DropdownMenuItem onSelect={misCargas} className="rounded-lg px-3 py-2.5 font-semibold">
+                  <Package /> Mis cargas
                 </DropdownMenuItem>
               )}
               {tipo === 'TRANSPORTADOR' && (

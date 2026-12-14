@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import ActivarAvisosDialog, { type MotivoAvisos } from '@/components/ActivarAvisosDialog';
 import AuthDialog from '@/components/AuthDialog';
 import { estadoAvisos } from '@/lib/push';
+import MisCargasDialog from '@/components/MisCargasDialog';
 import MisContactosDialog from '@/components/MisContactosDialog';
 import PublicarCargaDialog from '@/components/PublicarCargaDialog';
 import TerminosDialog from '@/components/TerminosDialog';
@@ -116,6 +117,28 @@ export default function AccionesProvider({ children }: { children: ReactNode }) 
   }, [avisosPendiente, tipo, cargando]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  // Mis cargas del publicador. El recordatorio "¿sigue disponible?" llega con
+  // ?mis_cargas: sin sesión, primero el ingreso.
+  const [misCargasAbierto, setMisCargasAbierto] = useState(false);
+  const [misCargasPendiente, setMisCargasPendiente] = useState(() =>
+    new URLSearchParams(window.location.search).has('mis_cargas')
+  );
+  const ingresoMisCargasPedido = useRef(false);
+  /* eslint-disable react-hooks/set-state-in-effect -- reacciona a la sesión restaurada; el ref evita el bucle */
+  useEffect(() => {
+    if (!misCargasPendiente || cargando) return;
+    if (tipo) {
+      window.history.replaceState({}, '', window.location.pathname);
+      setMisCargasPendiente(false);
+      if (tipo === 'PUBLICADOR') setMisCargasAbierto(true);
+      else toast.info('Tu cuenta es de transportador', { description: 'Ingresa con la cuenta con la que publicaste la carga.' });
+    } else if (!ingresoMisCargasPedido.current) {
+      ingresoMisCargasPedido.current = true;
+      abrirAuth('login', 'PUBLICADOR');
+    }
+  }, [misCargasPendiente, tipo, cargando]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
   function ofrecerAvisos(motivo: 'registro' | 'viaje') {
     if (!['disponibles', 'ios-instalar'].includes(estadoAvisos())) return;
     const clave = `avisos:ofrecido-${motivo}`;
@@ -165,6 +188,7 @@ export default function AccionesProvider({ children }: { children: ReactNode }) 
         ingresar: () => abrirAuth('login', 'TRANSPORTADOR'),
         registrarse: () => abrirAuth('registro', 'TRANSPORTADOR'),
         misContactos,
+        misCargas: () => setMisCargasAbierto(true),
         activarAvisos: () => setAvisos({ abierto: true, motivo: 'manual' }),
         ofrecerAvisos,
       }}
@@ -190,6 +214,7 @@ export default function AccionesProvider({ children }: { children: ReactNode }) 
         onOpenChange={(abierto) => setAvisos((a) => ({ ...a, abierto }))}
         motivo={avisos.motivo}
       />
+      <MisCargasDialog open={misCargasAbierto} onOpenChange={setMisCargasAbierto} />
       <MisContactosDialog
         open={verContactos}
         onOpenChange={(abierto) => {

@@ -32,6 +32,9 @@ enum EstadoCarga {
   DISPONIBLE
   ASIGNADA
   CANCELADA
+  // El publicador la desactivó (ya la despachó, a veces por fuera): no sale
+  // en el listado y la puede volver a activar desde Mis cargas.
+  PAUSADA
 }
 
 enum EstadoPago {
@@ -166,6 +169,8 @@ model Carga {
   // Cuándo se le avisó al publicador que su carga lleva 48 h sin interesados
   // (ver avisoSinInteres.js): se avisa una sola vez por carga.
   avisoSinInteresEn DateTime?
+  // Último recordatorio de "¿sigue disponible?" (ver recordatorioCarga.js).
+  recordatorioEn    DateTime?
 
   publicador      Publicador       @relation(fields: [publicadorId], references: [id], onDelete: Cascade)
   pagosDesbloqueo PagoDesbloqueo[]

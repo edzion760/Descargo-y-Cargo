@@ -229,6 +229,20 @@ export function TarjetaCarga({
     }
   }
 
+  // Desactivar (PAUSADA): ya la despachó, a veces por fuera. Se reactiva en Mis cargas.
+  async function desactivar() {
+    setCancelando(true);
+    setError(null);
+    try {
+      await apiFetch(`/api/cargas/${carga.id}/estado`, { method: 'PATCH', body: { activa: false } });
+      toast.success('Carga desactivada', { description: 'La puedes volver a activar en Mis cargas (menú de tu cuenta).' });
+      onCancelada(carga.id);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo desactivar la carga');
+      setCancelando(false);
+    }
+  }
+
   const desbloqueada = carga.desbloqueada || !!contacto;
 
   return (
@@ -325,6 +339,9 @@ export function TarjetaCarga({
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => onEditar(carga)} className="flex-1 gap-1.5 border-zinc-300">
               <Pencil className="h-4 w-4" /> Editar
+            </Button>
+            <Button variant="outline" onClick={desactivar} disabled={cancelando} className="flex-1 border-zinc-300">
+              Desactivar
             </Button>
             <Button
               variant="ghost"

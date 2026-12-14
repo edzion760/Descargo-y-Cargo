@@ -290,6 +290,39 @@ cargasRouter.delete('/:id', requireAuth, requireTipo('PUBLICADOR'), async (req, 
   res.status(204).end();
 });
 
+// Desactivar / volver a activar con un toque (PAUSADA <-> DISPONIBLE): el
+// publicador ya la despachó, a veces por fuera, pero puede volver a necesitarla.
+cargasRouter.patch('/:id/estado', requireAuth, requireTipo('PUBLICADOR'), async (req, res) => {
+  const id = Number(req.params.id);
+  const publicador = await prisma.publicador.findUnique({ where: { usuarioId: req.user.sub } });
+  const carga = await prisma.carga.findUnique({ where: { id } });
+  if (!carga || carga.publicadorId !== publicador.id) {
+    return res.status(404).json({ error: 'Carga no encontrada' });
+  }
+  if (!['DISPONIBLE', 'PAUSADA'].includes(carga.estado)) {
+    return res.status(409).json({ error: 'Esta carga ya no se puede activar' });
+  }
+  const activa = req.body?.activa === true;
+  const actualizada = await prisma.carga.update({
+    where: { id },
+    // Al reactivarla, el próximo recordatorio cuenta desde hoy.
+    data: activa ? { estado: 'DISPONIBLE', recordatorioEn: new Date() } : { estado: 'PAUSADA' },
+    select: { id: true, estado: true },
+  });
+  res.json(actualizada);
+});
+
+// "Mis cargas" del publicador: las activas y las desactivadas.
+cargasRouter.get('/mias', requireAuth, requireTipo('PUBLICADOR'), async (req, res) => {
+  const publicador = await prisma.publicador.findUnique({ where: { usuarioId: req.user.sub } });
+  const cargas = await prisma.carga.findMany({
+    where: { publicadorId: publicador.id, estado: { in: ['DISPONIBLE', 'PAUSADA'] } },
+    select: { id: true, titulo: true, origen: true, destino: true, fechaCarga: true, precio: true, estado: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json(cargas);
+});
+
 // Contactos que el transportador ya pagó, aunque la carga ya no esté
 // DISPONIBLE (cancelada o asignada): lo pagado no se pierde. Va antes de
 // /:id para que Express no lo tome como un id.
@@ -395,6 +428,7 @@ cargasRouter.post('/:id/desbloqueo', requireAuth, requireTipo('TRANSPORTADOR'), 
   const carga = await prisma.carga.findUnique({ where: { id: cargaId } });
   if (!carga) return res.status(404).json({ error: 'Carga no encontrada' });
   if (carga.ejemplo) return res.status(409).json({ error: 'Es una carga de ejemplo: no tiene un contacto real para desbloquear' });
+  if (carga.estado !== 'DISPONIBLE') return res.status(409).json({ error: 'Esta carga ya no está disponible' });
 
   let transportador = await prisma.transportador.findUnique({
     where: { usuarioId: req.user.sub },

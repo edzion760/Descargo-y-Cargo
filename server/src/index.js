@@ -21,6 +21,7 @@ import { viajesRouter } from './routes/viajes.js';
 import { climaRouter } from './routes/clima.js';
 import { revisarClimaEnRutas } from './alertasClima.js';
 import { avisarCargasSinInteres } from './avisoSinInteres.js';
+import { recordarCargasDisponibles } from './recordatorioCarga.js';
 import { PAGINAS_SEO, htmlConMeta, sitemapXml } from './seo.js';
 
 const app = express();
@@ -181,6 +182,11 @@ app.listen(port, () => console.log(`API de Descargo & Cargo escuchando en http:/
 const revisarSinInteres = () => avisarCargasSinInteres().catch((err) => console.error('avisarCargasSinInteres:', err.message));
 setTimeout(revisarSinInteres, 2 * 60_000);
 setInterval(revisarSinInteres, 60 * 60_000);
+
+// "¿Tu carga sigue disponible?" cada 3 días al publicador, revisado cada hora.
+const recordar = () => recordarCargasDisponibles().catch((err) => console.error('recordarCargasDisponibles:', err.message));
+setTimeout(recordar, 3 * 60_000);
+setInterval(recordar, 60 * 60_000);
 
 if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   const revisar = () => revisarClimaEnRutas().catch((err) => console.error('revisarClimaEnRutas:', err.message));

@@ -10,6 +10,8 @@ export interface AccionesCarga {
   ingresar: () => void;
   registrarse: () => void;
   misContactos: () => void;
+  // Mis cargas del publicador (desactivar / volver a activar).
+  misCargas: () => void;
   // Abre la ventana de avisos al celular (desde un botón).
   activarAvisos: () => void;
   // La ofrece una sola vez por motivo (registro, primer viaje), y solo si el

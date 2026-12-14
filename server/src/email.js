@@ -249,6 +249,29 @@ export function plantillaCargaSinInteres(datos) {
   </div>`;
 }
 
+// "¿Tu carga sigue disponible?": cada pocos días mientras siga DISPONIBLE
+// (ver recordatorioCarga.js). Si ya salió, que la desactive para que los
+// transportadores no paguen por un viaje que ya no existe.
+export function plantillaRecordatorioCarga(datos) {
+  const nombre = esc(datos.nombre);
+  const ruta = `${esc(datos.origen)} → ${esc(datos.destino)}`;
+  return `
+  <div style="max-width:520px;margin:0 auto;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif">
+    ${cabecera()}
+    <table role="presentation" width="100%" style="background:#ffffff" cellpadding="0" cellspacing="0"><tr><td style="padding:30px 28px 8px">
+      <p style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#ea580c;margin:0 0 10px">Tu carga</p>
+      <h1 style="font-size:20px;font-weight:800;color:#18181b;margin:0 0 14px;line-height:1.3">${nombre}, ¿tu carga ${ruta} sigue disponible?</h1>
+      <p style="font-size:14px;line-height:1.65;color:#3f3f46;margin:0 0 4px">
+        Si ya la despachaste, aunque haya sido por fuera de Descargo &amp; Cargo, desactívala con un toque para que los transportadores no pierdan el viaje.
+      </p>
+      <p style="font-size:14px;line-height:1.65;color:#3f3f46;margin:12px 0 4px">Si sigue disponible, no tienes que hacer nada.</p>
+      ${botonCTA('https://descargoycargo.com/?mis_cargas', 'Ver mis cargas →')}
+      <p style="font-size:12px;color:#a1a1aa;margin:14px 0 0">Si la vuelves a necesitar, la activas de nuevo desde Mis cargas. Te recordamos cada 3 días mientras esté publicada.</p>
+    </td></tr></table>
+    ${pie()}
+  </div>`;
+}
+
 export function plantillaRecuperarPassword({ url }) {
   return `
   <div style="max-width:520px;margin:0 auto;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif">
@@ -424,6 +447,14 @@ export function enviarAvisoPublicador(para, datos) {
     para,
     asunto: `${datos.transportador.nombre} desbloqueó tu carga — Descargo & Cargo`,
     html: plantillaAvisoPublicador(datos),
+  });
+}
+
+export function enviarRecordatorioCarga(para, datos) {
+  return enviarCorreo({
+    para,
+    asunto: `¿Tu carga ${datos.origen} → ${datos.destino} sigue disponible?`,
+    html: plantillaRecordatorioCarga(datos),
   });
 }
 
